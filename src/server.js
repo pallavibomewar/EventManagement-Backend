@@ -6,7 +6,7 @@ async function start() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required');
   await connectDatabase();
   const port = Number(process.env.PORT || 4000);
-  const server = app.listen(port, '127.0.0.1', () => console.log(`Swagger: http://localhost:${port}/api-docs`));
+  const server = app.listen(port, '0.0.0.0', () => console.log(`Swagger: http://localhost:${port}/api-docs`));
   const shutdown = () => server.close(async () => { await mongoose.disconnect(); process.exit(0); });
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);
