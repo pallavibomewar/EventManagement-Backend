@@ -32,6 +32,13 @@ async function list({ page, limit, status }) {
   };
 }
 
+// Get events created by a specific organizer
+async function myEvents(userId) {
+  return Event.find({ createdBy: userId })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+}
+
 // Get single event
 async function get(id) {
   const event = await Event.findById(id);
@@ -61,7 +68,6 @@ async function update(id, body) {
     throw notFound();
   }
 
-  // Check that existing seat data is available
   if (event.capacity == null || event.availableSeats == null) {
     throw Object.assign(
       new Error('Existing event needs seat data migration before update'),
@@ -69,10 +75,8 @@ async function update(id, body) {
     );
   }
 
-  // Calculate seats that are already booked
   const bookedSeats = event.capacity - event.availableSeats;
 
-  // Do not allow capacity below already booked seats
   if (body.capacity < bookedSeats) {
     throw Object.assign(
       new Error('Capacity cannot be less than already booked seats'),
@@ -87,8 +91,6 @@ async function update(id, body) {
   event.endDate = body.endDate;
   event.capacity = body.capacity;
   event.ticketPrice = body.ticketPrice;
-
-  // Preserve already booked seats
   event.availableSeats = body.capacity - bookedSeats;
 
   await event.save();
@@ -120,8 +122,11 @@ async function changeStatus(id, status) {
 
 module.exports = {
   list,
+  myEvents,
   get,
   create,
   update,
   changeStatus
 };
+
+    
