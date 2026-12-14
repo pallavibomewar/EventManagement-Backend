@@ -62,6 +62,13 @@ const eventSchema = new mongoose.Schema({
   publishedAt: {
     type: Date,
     default: null
+  },
+
+  // User who created this event
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: false
   }
 
 }, {
@@ -70,5 +77,8 @@ const eventSchema = new mongoose.Schema({
 });
 
 eventSchema.index({ status: 1, startDate: 1 });
+eventSchema.index({ createdBy: 1 });
 
 module.exports = mongoose.model('Event', eventSchema);
+
+   
